@@ -1,0 +1,67 @@
+<div class="overlay-container">
+  <!-- Overlay Preview Area -->
+  <div class="preview-area">
+    <div class="preview-header">
+      <h1>🎥 Overlay Configuration</h1>
+      <p>Configure and preview your payment alerts for streaming software</p>
+    </div>
+    
+    <!-- Sample Alert (always visible for preview) -->
+    <div class="payment-alert sample-alert">
+      <div class="alert-header">
+        <div class="upi-icon">💰</div>
+        <div class="alert-title">UPI Payment Received!</div>
+      </div>
+      <div class="alert-content">
+        <div class="amount">₹500</div>
+        <div class="sender-label">From</div>
+        <div class="sender">Sample User</div>
+        <div class="message">Thank you for the amazing content!</div>
+        <div class="thank-you">{{ config?.thankYouMessage || 'Thank you for your support! 🙏' }}</div>
+      </div>
+    </div>
+
+    <!-- Live Alert (appears when real payment is received) -->
+    <div class="payment-alert live-alert" *ngIf="currentAlert">
+      <div class="alert-header">
+        <div class="upi-icon">💰</div>
+        <div class="alert-title">UPI Payment Received!</div>
+      </div>
+      <div class="alert-content">
+        <div class="amount">₹{{ currentAlert.amount }}</div>
+        <div class="sender-label">From</div>
+        <div class="sender">{{ currentAlert.sender }}</div>
+        <div class="message" *ngIf="currentAlert.message">{{ currentAlert.message }}</div>
+        <div class="thank-you">{{ config?.thankYouMessage || 'Thank you for your support! 🙏' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instructions -->
+  <div class="instructions">
+    <h2>📋 How to Use This Overlay</h2>
+    <div class="instruction-steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h3>Copy Overlay URL</h3>
+          <p>Copy this URL: <code>{{ overlayUrl }}</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h3>Add to Streaming Software</h3>
+          <p>Add as a Browser Source in OBS, Streamlabs, or similar software</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h3>Configure Settings</h3>
+          <p>Set width: 800px, height: 200px, and enable transparency</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

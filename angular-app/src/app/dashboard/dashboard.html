@@ -1,0 +1,58 @@
+<div class="dashboard">
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1 class="dashboard-title">
+        📊 Payment Dashboard
+      </h1>
+      <p class="dashboard-subtitle">Monitor your UPI payment notifications in real-time</p>
+    </div>
+    <div class="header-actions">
+      <button class="test-btn" (click)="sendTestPayment()">
+        🧪 Send Test Payment
+      </button>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>Server Status</h3>
+      <div class="status-indicator" [style.background-color]="getStatusColor()">
+        {{ healthData?.status || 'Unknown' }}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <h3>Connected Clients</h3>
+      <div class="client-count">{{ healthData?.connectedClients || 0 }}</div>
+    </div>
+
+    <div class="stat-card">
+      <h3>WebSocket Status</h3>
+      <div class="status-indicator" [style.background-color]="getConnectionColor()">
+        {{ getConnectionStatus() }}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <h3>Recent Payments</h3>
+      <div class="payment-count">{{ recentPayments.length }}</div>
+    </div>
+  </div>
+
+  <div class="recent-payments">
+    <h3>Recent Payments</h3>
+    <div class="payments-list" *ngIf="recentPayments.length > 0; else noPayments">
+      <div class="payment-item" *ngFor="let payment of recentPayments">
+        <div class="payment-info">
+          <span class="amount">₹{{ payment.amount }}</span>
+          <span class="sender">from {{ payment.sender }}</span>
+          <span class="message" *ngIf="payment.message">{{ payment.message }}</span>
+        </div>
+        <div class="timestamp">{{ payment.timestamp | date:'short' }}</div>
+      </div>
+    </div>
+    <ng-template #noPayments>
+      <p class="no-payments">No recent payments</p>
+    </ng-template>
+  </div>
+</div>

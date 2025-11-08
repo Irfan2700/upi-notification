@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AngularApp</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="stylesheet" href="styles.css"></head>
+  <body>
+    <div style="background: yellow; padding: 20px; margin: 20px; border: 2px solid orange;">
+      <h2>Static HTML Content</h2>
+      <p>This should always appear, regardless of Angular.</p>
+      <p>Current time: <span id="time"></span></p>
+    </div>
+    <app-root></app-root>
+    <script>
+      document.getElementById('time').textContent = new Date().toLocaleTimeString();
+      console.log('Static script executed');
+    </script>
+  <script src="polyfills.js" type="module"></script><script src="main.js" type="module"></script></body>
+</html>

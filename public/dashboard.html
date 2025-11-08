@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Payment Overlay Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .nav-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 20px 0;
+            color: #666;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            text-transform: capitalize;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-green { background: #28a745; }
+        .status-red { background: #dc3545; }
+
+        .client-count {
+            font-size: 56px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+        }
+
+        .payment-count {
+            font-size: 56px;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(118, 75, 162, 0.3);
+        }
+
+        .recent-payments {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f0f0f0;
+        }
+
+        .recent-payments h3 {
+            margin: 0 0 25px 0;
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .payments-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+
+        .payment-item:hover {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin: 0 -10px;
+            padding: 20px 10px;
+        }
+
+        .payment-item:last-child {
+            border-bottom: none;
+        }
+
+        .payment-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 0;
+        }
+
+        .sender {
+            color: #666;
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .message {
+            color: #888;
+            font-size: 14px;
+            font-style: italic;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .timestamp {
+            color: #999;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .no-payments {
+            text-align: center;
+            color: #999;
+            padding: 60px 20px;
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .test-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .client-count, .payment-count {
+                font-size: 42px;
+            }
+
+            .amount {
+                font-size: 24px;
+            }
+
+            .payment-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .timestamp {
+                text-align: left;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title">💰 UPI Payment Overlay</h1>
+            <ul class="nav-menu">
+                <li><a href="/" class="active">Dashboard</a></li>
+                <li><a href="/overlay">Overlay</a></li>
+                <li><a href="/settings">Settings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="header">
+            <h2>Dashboard</h2>
+            <button class="test-btn" onclick="sendTestPayment()">Send Test Payment</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Server Status</h3>
+                <div class="status-indicator status-green" id="serverStatus">Loading...</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Connected Clients</h3>
+                <div class="client-count" id="clientCount">0</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>WebSocket Status</h3>
+                <div class="status-indicator status-red" id="wsStatus">Disconnected</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Recent Payments</h3>
+                <div class="payment-count" id="paymentCount">0</div>
+            </div>
+        </div>
+
+        <div class="recent-payments">
+            <h3>Recent Payments</h3>
+            <div class="payments-list" id="paymentsList">
+                <p class="no-payments">No recent payments</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let ws = null;
+        let recentPayments = [];
+
+        // Initialize the dashboard
+        async function initDashboard() {
+            console.log('Dashboard initializing...');
+            updateHealthStatus();
+            connectWebSocket();
+
+            // Update health status every 5 seconds
+            setInterval(updateHealthStatus, 5000);
+        }
+
+        // Update server health status
+        async function updateHealthStatus() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+
+                document.getElementById('serverStatus').textContent = data.status === 'ok' ? 'Online' : 'Offline';
+                document.getElementById('serverStatus').className = `status-indicator ${data.status === 'ok' ? 'status-green' : 'status-red'}`;
+                document.getElementById('clientCount').textContent = data.connectedClients || 0;
+            } catch (error) {
+                console.error('Error fetching health status:', error);
+                document.getElementById('serverStatus').textContent = 'Error';
+                document.getElementById('serverStatus').className = 'status-indicator status-red';
+            }
+        }
+
+        // Connect to WebSocket
+        function connectWebSocket() {
+            if (ws) {
+                ws.close();
+            }
+
+            try {
+                ws = new WebSocket('ws://localhost:8080');
+
+                ws.onopen = () => {
+                    console.log('Connected to WebSocket');
+                    document.getElementById('wsStatus').textContent = 'Connected';
+                    document.getElementById('wsStatus').className = 'status-indicator status-green';
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data.type === 'payment') {
+                            addPayment(data);
+                        }
+                    } catch (error) {
+                        console.error('Error parsing WebSocket message:', error);
+                    }
+                };
+
+                ws.onclose = () => {
+                    console.log('WebSocket disconnected');
+                    document.getElementById('wsStatus').textContent = 'Disconnected';
+                    document.getElementById('wsStatus').className = 'status-indicator status-red';
+                    // Auto-reconnect
+                    setTimeout(connectWebSocket, 3000);
+                };
+
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    document.getElementById('wsStatus').textContent = 'Error';
+                    document.getElementById('wsStatus').className = 'status-indicator status-red';
+                };
+            } catch (error) {
+                console.error('Error connecting to WebSocket:', error);
+            }
+        }
+
+        // Add payment to the list
+        function addPayment(payment) {
+            recentPayments.unshift(payment);
+            if (recentPayments.length > 10) {
+                recentPayments = recentPayments.slice(0, 10);
+            }
+
+            updatePaymentsDisplay();
+            document.getElementById('paymentCount').textContent = recentPayments.length;
+        }
+
+        // Update payments display
+        function updatePaymentsDisplay() {
+            const container = document.getElementById('paymentsList');
+
+            if (recentPayments.length === 0) {
+                container.innerHTML = '<p class="no-payments">No recent payments</p>';
+                return;
+            }
+
+            container.innerHTML = recentPayments.map(payment => `
+                <div class="payment-item">
+                    <div class="payment-info">
+                        <div class="amount">₹${payment.amount}</div>
+                        <div class="sender">from ${payment.sender}</div>
+                        ${payment.message ? `<div class="message">${payment.message}</div>` : ''}
+                    </div>
+                    <div class="timestamp">${new Date(payment.timestamp).toLocaleTimeString()}</div>
+                </div>
+            `).join('');
+        }
+
+        // Send test payment
+        async function sendTestPayment() {
+            try {
+                const response = await fetch('/test-payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        amount: Math.floor(Math.random() * 1000) + 100,
+                        sender: 'Test User ' + Math.floor(Math.random() * 100)
+                    })
+                });
+
+                if (response.ok) {
+                    console.log('Test payment sent');
+                } else {
+                    console.error('Failed to send test payment');
+                }
+            } catch (error) {
+                console.error('Error sending test payment:', error);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>

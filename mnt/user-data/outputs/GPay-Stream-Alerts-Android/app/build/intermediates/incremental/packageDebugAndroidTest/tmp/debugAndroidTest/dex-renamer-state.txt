@@ -1,0 +1,4 @@
+#Mon Nov 03 21:51:22 IST 2025
+base.0=/Users/irfan/Downloads/files (1)/mnt/user-data/outputs/GPay-Stream-Alerts-Android/app/build/intermediates/dex/debugAndroidTest/mergeProjectDexDebugAndroidTest/0/classes.dex
+path.0=0/classes.dex
+renamed.0=classes.dex

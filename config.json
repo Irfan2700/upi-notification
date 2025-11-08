@@ -1,0 +1,7 @@
+{
+  "websocketUrl": "ws://localhost:8080",
+  "alertDuration": 30000,
+  "soundEnabled": true,
+  "confettiEnabled": true,
+  "thankYouMessage": "Thanks for the donation!  yo 💜"
+}

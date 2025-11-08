@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Payment Overlay Settings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+            margin: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #667eea;
+        }
+
+        .checkbox-group label {
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 UPI Payment Overlay Settings</h1>
+            <p>Configure your payment alert overlay</p>
+        </div>
+
+        <form id="settingsForm">
+            <div class="form-group">
+                <label for="websocketUrl">WebSocket URL</label>
+                <input type="text" id="websocketUrl" name="websocketUrl" placeholder="ws://localhost:8080">
+                <div class="help-text">URL for the WebSocket connection (usually ws://localhost:8080)</div>
+            </div>
+
+            <div class="form-group">
+                <label for="alertDuration">Alert Duration (seconds)</label>
+                <input type="number" id="alertDuration" name="alertDuration" min="1" max="30" placeholder="7">
+                <div class="help-text">How long each payment alert stays on screen</div>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="soundEnabled" name="soundEnabled">
+                    <label for="soundEnabled">Enable Sound Effects</label>
+                </div>
+                <div class="help-text">Play a notification sound when payments are received</div>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="confettiEnabled" name="confettiEnabled">
+                    <label for="confettiEnabled">Enable Confetti Animation</label>
+                </div>
+                <div class="help-text">Show confetti animation for each payment</div>
+            </div>
+
+            <button type="submit" class="btn">Save Settings</button>
+        </form>
+
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        // Load current settings
+        async function loadSettings() {
+            try {
+                const response = await fetch('/config');
+                const config = await response.json();
+
+                document.getElementById('websocketUrl').value = config.websocketUrl || '';
+                document.getElementById('alertDuration').value = (config.alertDuration / 1000) || 7;
+                document.getElementById('soundEnabled').checked = config.soundEnabled !== false;
+                document.getElementById('confettiEnabled').checked = config.confettiEnabled !== false;
+            } catch (error) {
+                console.error('Error loading settings:', error);
+                showStatus('Error loading settings', 'error');
+            }
+        }
+
+        // Save settings
+        async function saveSettings(settings) {
+            try {
+                const response = await fetch('/settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(settings),
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showStatus('Settings saved successfully!', 'success');
+                } else {
+                    showStatus('Error saving settings', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                showStatus('Error saving settings', 'error');
+            }
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+
+        // Form submission
+        document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const settings = {
+                websocketUrl: document.getElementById('websocketUrl').value,
+                alertDuration: parseInt(document.getElementById('alertDuration').value) * 1000,
+                soundEnabled: document.getElementById('soundEnabled').checked,
+                confettiEnabled: document.getElementById('confettiEnabled').checked,
+            };
+
+            await saveSettings(settings);
+        });
+
+        // Load settings on page load
+        loadSettings();
+    </script>
+</body>
+</html>
